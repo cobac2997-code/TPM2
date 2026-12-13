@@ -1,0 +1,1204 @@
+{
+  "info": {
+    "name": "TerraPulse API - Mini Project 2",
+    "description": "Koleksi pengujian REST API TerraPulse (Express + Prisma + MySQL). Jalankan database seed lebih dulu (npm run db:seed), lalu jalankan folder secara berurutan lewat Collection Runner.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api"
+    },
+    {
+      "key": "specimenId",
+      "value": ""
+    },
+    {
+      "key": "biomeId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Specimens",
+      "item": [
+        {
+          "name": "Positif",
+          "item": [
+            {
+              "name": "GET all specimens (include biome)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));",
+                      "pm.test(\">= 20 data & ada relasi biome\", () => { const d = pm.response.json().data; pm.expect(d.length).to.be.at.least(20); pm.expect(d[0].biome).to.have.property(\"name\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/specimens",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "specimens"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "GET specimens filter biomeId + status",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                      "pm.test(\"Semua hasil cocok filter\", () => pm.response.json().data.forEach(s => { pm.expect(s.biomeId).to.eql(4); pm.expect(s.status).to.eql(\"Optimal\"); }));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/specimens?biomeId=4&status=Optimal",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "specimens"
+                  ],
+                  "query": [
+                    {
+                      "key": "biomeId",
+                      "value": "4"
+                    },
+                    {
+                      "key": "status",
+                      "value": "Optimal"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "GET specimens search",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                      "pm.test(\"Ada hasil\", () => pm.expect(pm.response.json().data.length).to.be.above(0));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/specimens?search=nepenthes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "specimens"
+                  ],
+                  "query": [
+                    {
+                      "key": "search",
+                      "value": "nepenthes"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "GET specimen by id",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));",
+                      "pm.test(\"id = 1\", () => pm.expect(pm.response.json().data.id).to.eql(1));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/specimens/1",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "specimens",
+                    "1"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "POST create specimen",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
+                      "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));",
+                      "pm.test(\"Mengembalikan id baru\", () => pm.expect(pm.response.json().data.id).to.be.a(\"number\"));",
+                      "pm.collectionVariables.set(\"specimenId\", pm.response.json().data.id);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/specimens",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "specimens"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Selaginella Uncinata\",\n  \"biomeId\": 2,\n  \"humidity\": 78,\n  \"temperature\": 23.5,\n  \"curatorEmail\": \"kurator@terrapulse.lab\",\n  \"status\": \"Optimal\",\n  \"notes\": \"Dibuat dari Postman\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "PUT update specimen (full)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                      "pm.test(\"Data berubah\", () => { const d = pm.response.json().data; pm.expect(d.name).to.eql(\"Selaginella Uncinata v2\"); pm.expect(d.humidity).to.eql(85); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/specimens/{{specimenId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "specimens",
+                    "{{specimenId}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Selaginella Uncinata v2\",\n  \"biomeId\": 2,\n  \"humidity\": 85,\n  \"temperature\": 23.5,\n  \"curatorEmail\": \"kurator@terrapulse.lab\",\n  \"status\": \"Optimal\",\n  \"notes\": \"Dibuat dari Postman\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "PATCH update specimen (partial)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                      "pm.test(\"Status berubah, field lain tetap\", () => { const d = pm.response.json().data; pm.expect(d.status).to.eql(\"Critical\"); pm.expect(d.humidity).to.eql(85); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/specimens/{{specimenId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "specimens",
+                    "{{specimenId}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"Critical\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "DELETE specimen",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 204\", () => pm.response.to.have.status(204));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/specimens/{{specimenId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "specimens",
+                    "{{specimenId}}"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Negatif",
+          "item": [
+            {
+              "name": "GET specimen id tidak ada -> 404",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 404\", () => pm.response.to.have.status(404));",
+                      "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                      "pm.test(\"success = false + message\", () => { const j = pm.response.json(); pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/specimens/999999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "specimens",
+                    "999999"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "GET specimen id bukan angka -> 400",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                      "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                      "pm.test(\"success = false + message\", () => { const j = pm.response.json(); pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/specimens/abc",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "specimens",
+                    "abc"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "GET specimens query status invalid -> 400",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                      "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                      "pm.test(\"success = false + message\", () => { const j = pm.response.json(); pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/specimens?status=Bogus",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "specimens"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "Bogus"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "POST body kosong/invalid -> 400",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                      "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                      "pm.test(\"success = false + message\", () => { const j = pm.response.json(); pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); });",
+                      "pm.test(\"errors per field\", () => pm.expect(pm.response.json().errors).to.have.keys(\"name\",\"biomeId\",\"humidity\",\"temperature\",\"curatorEmail\",\"status\"));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/specimens",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "specimens"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"ab\",\n  \"humidity\": 5,\n  \"curatorEmail\": \"bukan-email\",\n  \"status\": \"Foo\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "POST biomeId tidak ada -> 400",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                      "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                      "pm.test(\"success = false + message\", () => { const j = pm.response.json(); pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); });",
+                      "pm.test(\"error di biomeId\", () => pm.expect(pm.response.json().errors).to.have.property(\"biomeId\"));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/specimens",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "specimens"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Selaginella Uncinata\",\n  \"biomeId\": 9999,\n  \"humidity\": 78,\n  \"temperature\": 23.5,\n  \"curatorEmail\": \"kurator@terrapulse.lab\",\n  \"status\": \"Optimal\",\n  \"notes\": \"Dibuat dari Postman\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "POST JSON rusak -> 400",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                      "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                      "pm.test(\"success = false + message\", () => { const j = pm.response.json(); pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/specimens",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "specimens"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{ name: 'rusak'",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "PUT data tidak lengkap -> 400",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                      "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                      "pm.test(\"success = false + message\", () => { const j = pm.response.json(); pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/specimens/1",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "specimens",
+                    "1"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Hanya nama\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "PUT id tidak ada -> 404",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 404\", () => pm.response.to.have.status(404));",
+                      "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                      "pm.test(\"success = false + message\", () => { const j = pm.response.json(); pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/specimens/999999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "specimens",
+                    "999999"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Selaginella Uncinata\",\n  \"biomeId\": 2,\n  \"humidity\": 78,\n  \"temperature\": 23.5,\n  \"curatorEmail\": \"kurator@terrapulse.lab\",\n  \"status\": \"Optimal\",\n  \"notes\": \"Dibuat dari Postman\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "PATCH body kosong -> 400",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                      "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                      "pm.test(\"success = false + message\", () => { const j = pm.response.json(); pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/specimens/1",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "specimens",
+                    "1"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "PATCH id tidak ada -> 404",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 404\", () => pm.response.to.have.status(404));",
+                      "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                      "pm.test(\"success = false + message\", () => { const j = pm.response.json(); pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/specimens/999999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "specimens",
+                    "999999"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"Optimal\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "DELETE sudah terhapus -> 404",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 404\", () => pm.response.to.have.status(404));",
+                      "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                      "pm.test(\"success = false + message\", () => { const j = pm.response.json(); pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/specimens/{{specimenId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "specimens",
+                    "{{specimenId}}"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Route tidak ada -> 404",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 404\", () => pm.response.to.have.status(404));",
+                      "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                      "pm.test(\"success = false + message\", () => { const j = pm.response.json(); pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/tidak-ada",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "tidak-ada"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Biomes",
+      "item": [
+        {
+          "name": "Positif",
+          "item": [
+            {
+              "name": "GET all biomes",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                      "pm.test(\"success = true\", () => pm.expect(pm.response.json().success).to.eql(true));",
+                      "pm.test(\"Ada _count specimens\", () => pm.expect(pm.response.json().data[0]._count).to.have.property(\"specimens\"));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/biomes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "biomes"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "GET biome by id (include specimens)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                      "pm.test(\"Berisi array specimens\", () => pm.expect(pm.response.json().data.specimens).to.be.an(\"array\"));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/biomes/1",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "biomes",
+                    "1"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "POST create biome",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
+                      "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                      "pm.test(\"Mengembalikan id baru\", () => pm.expect(pm.response.json().data.id).to.be.a(\"number\"));",
+                      "pm.collectionVariables.set(\"biomeId\", pm.response.json().data.id);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/biomes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "biomes"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Temp Biome Postman\",\n  \"description\": \"Sementara\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "PUT update biome",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Response is JSON\", () => pm.response.to.be.json);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/biomes/{{biomeId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "biomes",
+                    "{{biomeId}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Temp Biome Postman v2\",\n  \"description\": \"Diubah\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "PATCH update biome",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Response is JSON\", () => pm.response.to.be.json);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/biomes/{{biomeId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "biomes",
+                    "{{biomeId}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"description\": \"Diubah lagi\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "DELETE biome (kosong)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 204\", () => pm.response.to.have.status(204));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/biomes/{{biomeId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "biomes",
+                    "{{biomeId}}"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Negatif",
+          "item": [
+            {
+              "name": "GET biome id tidak ada -> 404",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 404\", () => pm.response.to.have.status(404));",
+                      "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                      "pm.test(\"success = false + message\", () => { const j = pm.response.json(); pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/biomes/999999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "biomes",
+                    "999999"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "POST nama duplikat -> 409",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 409\", () => pm.response.to.have.status(409));",
+                      "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                      "pm.test(\"success = false + message\", () => { const j = pm.response.json(); pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/biomes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "biomes"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Cloud Forest\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "POST nama kosong -> 400",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 400\", () => pm.response.to.have.status(400));",
+                      "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                      "pm.test(\"success = false + message\", () => { const j = pm.response.json(); pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/biomes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "biomes"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"description\": \"tanpa nama\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "DELETE biome masih punya specimen -> 409",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 409\", () => pm.response.to.have.status(409));",
+                      "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                      "pm.test(\"success = false + message\", () => { const j = pm.response.json(); pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/biomes/1",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "biomes",
+                    "1"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "DELETE biome id tidak ada -> 404",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status code is 404\", () => pm.response.to.have.status(404));",
+                      "pm.test(\"Response is JSON\", () => pm.response.to.be.json);",
+                      "pm.test(\"success = false + message\", () => { const j = pm.response.json(); pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/biomes/999999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "biomes",
+                    "999999"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
